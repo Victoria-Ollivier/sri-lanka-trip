@@ -1,4 +1,4 @@
-const CACHE='recs-v9';
+const CACHE='recs-v10';
 const FILES=['./','./index.html','./manifest.json','./icon6-180.png','./icon6-192.png','./icon6-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
@@ -8,15 +8,17 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   const page=e.request.mode==='navigate'||(u.origin===location.origin&&(u.pathname.endsWith('.html')||u.pathname.endsWith('/')));
   if(page){
-    // Open instantly from the copy on the phone, then fetch the newest version in the background.
+    // Newest version first when online (gives up after 3 seconds), the copy on the phone when offline.
     e.respondWith((async()=>{
       const c=await caches.open(CACHE);
       const cached=(await c.match('./index.html'))||(await c.match(e.request));
-      const fresh=fetch('./index.html',{cache:'no-store'}).then(async r=>{
-        if(r&&r.ok){const t=await r.clone().text();const old=cached?await cached.clone().text():null;await c.put('./index.html',r.clone());if(old!==null&&old!==t)tell();}
-        return r;});
-      if(cached){e.waitUntil(fresh.catch(()=>{}));return cached;}
-      return fresh.catch(()=>new Response('Recs needs signal the first time it opens.',{headers:{'Content-Type':'text/plain'}}));
+      const net=fetch('./index.html',{cache:'no-store'}).then(async r=>{if(r&&r.ok){await c.put('./index.html',r.clone());}return r;});
+      if(!cached)return net.catch(()=>new Response('RECS needs signal the first time it opens.',{headers:{'Content-Type':'text/plain'}}));
+      const timer=new Promise(res=>setTimeout(()=>res(null),3000));
+      const r=await Promise.race([net.catch(()=>null),timer]);
+      if(r&&r.ok)return r;
+      e.waitUntil(net.then(async r2=>{const old=await cached.clone().text();const t=await r2.clone().text();if(old!==t)tell();}).catch(()=>{}));
+      return cached;
     })());
     return;
   }
