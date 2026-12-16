@@ -1,4 +1,4 @@
-const CACHE='recs-olivia-v1';
+const CACHE='recs-olivia-v2';
 const FILES=['./','./index.html','./manifest.json','./icon6-180.png','./icon6-192.png','./icon6-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^recs-olivia-v/.test(x)&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
@@ -6,6 +6,7 @@ async function tell(){const cs=await self.clients.matchAll({type:'window'});cs.f
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const u=new URL(e.request.url);
+  if(/(^|\.)(github|githubusercontent)\.com$/.test(u.hostname))return; // shared photos: always the newest
   const root=new URL('./',self.location).pathname;
   if(u.origin===location.origin&&u.pathname.startsWith(root)&&u.pathname.slice(root.length).includes('/'))return; // other people's RECS
   const page=e.request.mode==='navigate'||(u.origin===location.origin&&(u.pathname.endsWith('.html')||u.pathname.endsWith('/')));
