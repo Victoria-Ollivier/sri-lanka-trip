@@ -1,4 +1,4 @@
-const CACHE='recs-v12';
+const CACHE='recs-v13';
 const FILES=['./','./index.html','./manifest.json','./icon6-180.png','./icon6-192.png','./icon6-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^recs-v/.test(x)&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
