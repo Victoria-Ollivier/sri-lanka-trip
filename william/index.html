@@ -3306,7 +3306,7 @@ var NEED=['hours','cousin','beer','prams','bucket'];
 var ov=document.createElement('div');ov.className='mi';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your mission');
 document.body.appendChild(ov);document.body.style.overflow='hidden';
 function ready(){return NEED.every(function(k){return S[k];});}
-function draw(){var h='<div class="mi-in"><p class="mi-hi">Hi William</p><h1>You have a mission</h1><p class="mi-lead">Welcome. After a rigorous selection process involving one candidate, you are the first ever <b>RECS</b> influencer. I pick the recs. You test them and rate them out of 10. <b>Scratch out the clues and work out where you are influencing.</b></p>';
+function draw(){var h='<div class="mi-in"><p class="mi-hi">MERRY CHRISTMAS WILLIAM</p><h1>You have a mission</h1><p class="mi-lead">Welcome. After a rigorous selection process involving one candidate, you are the first ever <b>RECS</b> influencer. I pick the recs. You test them and rate them out of 10. <b>Scratch out the clues and work out where you are influencing.</b></p>';
   CL.forEach(function(c){var lock=false;h+='<div class="mc'+(lock?' lock':'')+'" data-k="'+c.k+'"><div class="mc-k">'+c.lab+'</div>';
     if(lock)h+='<div class="sc"><div class="ans">🔒 Locked<small>Opens when Mum gives you her present</small></div></div>';
     else if(c.game&&!S[c.k])h+='<div class="mi-sky" id="miSky"><div class="mi-msg" id="miMsg"><div><p style="margin:0 0 12px">Tap <b style="color:#F3DE8A">7 lights</b> in 30 seconds</p><button type="button" class="mi-btn" id="miPlay">Start</button></div></div></div><div class="mi-hud"><span id="miScore">0 of 7</span><span id="miTime">30s</span></div>';
