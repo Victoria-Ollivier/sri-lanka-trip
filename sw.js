@@ -8,7 +8,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(/(^|\.)(github|githubusercontent)\.com$/.test(u.hostname))return; // shared photos: always the newest
   const root=new URL('./',self.location).pathname;
-  if(u.origin===location.origin&&u.pathname.startsWith(root)&&u.pathname.slice(root.length).includes('/'))return; // other people's RECS
+  if(u.origin===location.origin&&u.pathname.startsWith(root)&&u.pathname.slice(root.length).includes('/')&&!u.pathname.startsWith(root+'photos/'))return; // other people's RECS
   const page=e.request.mode==='navigate'||(u.origin===location.origin&&(u.pathname.endsWith('.html')||u.pathname.endsWith('/')));
   if(page){
     // Newest version first when online (gives up after 3 seconds), the copy on the phone when offline.
